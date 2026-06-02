@@ -11007,10 +11007,16 @@ async function processScheduledTransfers(){
   loadScheduledTransfersList();
 }
 
-/* Vérification toutes les 5 secondes */
+/* ✅ Chargement léger au démarrage */
 loadScheduledTransfersList();
+
+/* ✅ Vérification seulement toutes les 60 secondes */
 processScheduledTransfers();
-setInterval(processScheduledTransfers,5000);
+
+if(!window.scheduledTransferIntervalStarted){
+  window.scheduledTransferIntervalStarted = true;
+  setInterval(processScheduledTransfers, 60000);
+}
 
 /* ===============================
    SYSTEME RECLAMATION PRO
@@ -11686,6 +11692,27 @@ seen:true
 setTimeout(loadNotifications,300);
 }
 
+document.addEventListener("click", (e)=>{
+  const boxes = [
+    document.getElementById("contactsList"),
+    document.getElementById("scheduledContactsList")
+  ];
+
+  const inputs = [
+    document.getElementById("receiver"),
+    document.getElementById("scheduledReceiver")
+  ];
+
+  boxes.forEach((box, index)=>{
+    if(!box) return;
+    const input = inputs[index];
+
+    if(!box.contains(e.target) && e.target !== input){
+      box.classList.add("hidden");
+    }
+  });
+});
+
 /* =========================
    📱 CONTACTS INTELLIGENTS
 ========================= */
@@ -11744,12 +11771,6 @@ contactsBox.onclick = (e)=>{
   updateConversion();
 };
 
-/* 🔥 fermer liste */
-document.addEventListener("click", (e)=>{
-  if(!contactsBox.contains(e.target) && e.target !== receiver){
-    contactsBox.classList.add("hidden");
-  }
-});
 
 }
 
@@ -11811,11 +11832,6 @@ contactsBox.onclick = (e)=>{
 };
 
 /* 🔥 fermer liste */
-document.addEventListener("click", (e)=>{
-  if(!contactsBox.contains(e.target) && e.target !== receiver){
-    contactsBox.classList.add("hidden");
-  }
-});
 
 }
 
